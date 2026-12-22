@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dulce Miga · Pastelería casera (demo)</title>
+  <meta name="description" content="Catálogo con precios y pedidos por WhatsApp. Web de demostración con datos ficticios." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#fbf6f1" />
+
+  <!-- Vista previa al compartir el link. Al publicar, agregar og:url y og:image con la dirección real (ver README). -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://joakcraig.github.io/demos-clientes/pasteleria/" />
+  <meta property="og:title" content="Dulce Miga · Pastelería casera" />
+  <meta property="og:description" content="Mirá el catálogo con precios y hacé tu pedido por WhatsApp. 10% off llevando 3 o más productos." />
+
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Nunito+Sans:wght@300;400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/estilos.css?v=1" />
+</head>
+<body>
+  <div class="cinta-demo" id="cinta-demo" hidden>Web de demostración · datos ficticios</div>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <h1 class="logo">
+        <span class="logo-marco logo-img" aria-hidden="true"><span class="logo-iniciales" data-iniciales>DM</span></span>
+        <span class="logo-nombre" data-nombre>Dulce Miga</span>
+        <span class="logo-subtitulo" data-subtitulo>Pastelería casera</span>
+      </h1>
+      <p class="lema" id="lema"></p>
+      <p class="actualizado" id="actualizado"></p>
+      <nav class="hero-links" aria-label="Más información">
+        <a class="hero-link" href="#sobre" data-sobre-link>Conocenos</a>
+        <a class="hero-link hero-instagram" data-instagram href="#" target="_blank" rel="noopener" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" class="relleno"/></svg>
+          <span>Instagram</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <aside class="promo" id="promo" aria-label="Promoción">
+    <div class="promo-sello"><span id="promo-porcentaje">10%</span><small>OFF</small></div>
+    <div>
+      <p class="promo-titulo">Llevando <strong id="promo-minimo">3</strong> o más productos</p>
+      <p class="promo-sub">Combiná los que quieras: el descuento se aplica solo en tu pedido.</p>
+    </div>
+  </aside>
+
+  <!-- Ícono de carrito reutilizable -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-carrito" viewBox="0 0 24 24">
+      <path d="M2.5 3.5h2.2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1l1.8-7.3H6" />
+      <circle cx="9.5" cy="19.8" r="1.4" />
+      <circle cx="17" cy="19.8" r="1.4" />
+    </symbol>
+  </svg>
+
+  <div class="barra" id="barra">
+    <div class="barra-inner">
+      <div class="barra-fila">
+        <label class="buscador">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="buscar" placeholder="Buscar productos…" autocomplete="off" aria-label="Buscar productos" />
+        </label>
+        <button class="btn-ver-carrito" data-abrir-carrito aria-label="Ver carrito">
+          <span class="icono-carrito">
+            <svg aria-hidden="true"><use href="#i-carrito" /></svg>
+            <span class="burbuja" data-contador hidden>0</span>
+          </span>
+          <span class="btn-ver-carrito-texto">Ver carrito</span>
+        </button>
+      </div>
+      <nav class="nav-categorias" id="nav-categorias" aria-label="Categorías"></nav>
+    </div>
+  </div>
+
+  <main>
+    <p class="contador" id="contador"></p>
+    <div id="catalogo" class="catalogo">
+      <p class="vacio">Cargando catálogo…</p>
+    </div>
+  </main>
+
+  <!-- Sobre nosotros: los textos salen de "sobre" en datos/catalogo.js.
+       Foto opcional: img/sobre.jpg. Si no existe, se muestra el logo. -->
+  <section class="sobre" id="sobre" aria-labelledby="sobre-titulo">
+    <div class="sobre-inner">
+      <figure class="sobre-foto">
+        <img class="sobre-img" src="img/sobre.jpg" alt="" loading="lazy"
+             onerror="this.parentElement.classList.add('sin-foto'); this.remove();" />
+        <span class="logo-marco sobre-logo" aria-hidden="true"><span class="logo-iniciales" data-iniciales>DM</span></span>
+      </figure>
+      <div class="sobre-texto">
+        <p class="sobre-antetitulo" id="sobre-antetitulo"></p>
+        <h2 id="sobre-titulo"></h2>
+        <div id="sobre-parrafos"></div>
+        <ul class="sobre-valores" id="sobre-valores"></ul>
+        <p class="sobre-firma" id="sobre-firma"></p>
+        <a class="btn-instagram" data-instagram href="#" target="_blank" rel="noopener" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" class="relleno"/></svg>
+          <span>Seguinos en Instagram <span data-instagram-usuario></span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pie">
+    <span class="logo-marco pie-logo" aria-hidden="true"><span class="logo-iniciales" data-iniciales>DM</span></span>
+    <p class="pie-lema" id="pie-lema"></p>
+    <p class="promo-texto pie-promo"></p>
+    <p><a class="pie-instagram" data-instagram href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" class="relleno"/></svg><span data-instagram-usuario>Instagram</span></a></p>
+    <p class="pie-legal">© <span id="anio"></span> <span data-nombre>Dulce Miga</span>. <span id="pie-legal"></span></p>
+  </footer>
+
+  <!-- Botón flotante del carrito -->
+  <button class="btn-carrito" id="btn-carrito" data-abrir-carrito aria-label="Ver carrito">
+    <span class="icono-carrito">
+      <svg aria-hidden="true"><use href="#i-carrito" /></svg>
+      <span class="burbuja" data-contador hidden>0</span>
+    </span>
+    <span class="btn-carrito-texto">
+      <strong>Ver carrito</strong>
+      <small id="carrito-resumen">Vacío</small>
+    </span>
+  </button>
+
+  <!-- Botón flotante de consultas por WhatsApp -->
+  <a class="btn-consulta" id="btn-consulta" href="#" target="_blank" rel="noopener" aria-label="Consultas por WhatsApp" hidden>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16.04 3C8.86 3 3.03 8.82 3.03 16c0 2.29.6 4.530 1.74 6.5L3 29l6.67-1.75A12.96 12.96 0 0 0 16.04 29C23.2 29 29 23.18 29 16S23.2 3 16.04 3Zm0 23.8c-1.95 0-3.86-.52-5.53-1.52l-.4-.24-3.96 1.040 1.06-3.86-.26-.4A10.76 10.76 0 0 1 5.24 16c0-5.95 4.85-10.8 10.8-10.8 5.94 0 10.77 4.85 10.77 10.8 0 5.950-4.83 10.8-10.77 10.8Zm5.92-8.08c-.32-.16-1.920-.95-2.22-1.06-.3-.11-.51-.16-.73.16-.21.32-.83 1.06-1.02 1.27-.19.22-.38.24-.7.08-.32-.16-1.37-.5-2.6-1.6-.96-.86-1.61-1.92-1.8-2.24-.19-.32-.02-.5.14-.66.15-.14.32-.38.49-.57.16-.19.21-.32.32-.54.1-.21.05-.4-.03-.56-.08-.16-.73-1.76-1-2.4-.26-.63-.53-.55-.73-.56h-.62c-.21 0-.56.08-.86.4-.3.32-1.13 1.1-1.13 2.7 0 1.58 1.16 3.12 1.32 3.34.16.21 2.28 3.48 5.53 4.88.77.33 1.37.53 1.84.68.78.25 1.48.21 2.04.13.62-.09 1.92-.79 2.19-1.55.27-.76.27-1.41.19-1.55-.08-.13-.3-.21-.62-.37Z"/></svg>
+    <span class="btn-consulta-texto">Consultas</span>
+  </a>
+
+  <!-- Aviso al agregar un producto -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-check" aria-hidden="true">✓</span>
+    <span class="toast-texto" id="toast-texto"></span>
+    <button class="toast-btn" data-abrir-carrito>Ver carrito</button>
+  </div>
+
+  <div class="carrito-fondo" data-cerrar-carrito></div>
+  <aside class="carrito" id="carrito" aria-hidden="true" aria-label="Tu carrito">
+    <header>
+      <h2><svg class="carrito-titulo-icono" aria-hidden="true"><use href="#i-carrito" /></svg> Tu carrito</h2>
+      <button class="cerrar" data-cerrar-carrito aria-label="Cerrar">×</button>
+    </header>
+    <ul class="carrito-items" id="carrito-items"></ul>
+    <div class="carrito-totales" id="carrito-totales"></div>
+    <div class="carrito-acciones">
+      <button class="btn-primario" id="btn-whatsapp" hidden>Enviar pedido por WhatsApp</button>
+      <button class="btn-secundario" data-cerrar-carrito>Seguir comprando</button>
+      <button class="btn-texto" id="btn-vaciar">Vaciar carrito</button>
+    </div>
+  </aside>
+
+  <!-- Modo demo: muestra el mensaje que se mandaría por WhatsApp (ver MODO_DEMO en js/config.js) -->
+  <div class="demo-fondo" id="demo-fondo" hidden>
+    <div class="demo-caja" role="dialog" aria-modal="true" aria-labelledby="demo-titulo">
+      <h2 id="demo-titulo">Así llegaría el pedido por WhatsApp</h2>
+      <p class="demo-nota">Esta es una web de demostración: con el número real del negocio, este mensaje se abre directo en WhatsApp.</p>
+      <pre class="demo-mensaje" id="demo-mensaje"></pre>
+      <div class="demo-acciones">
+        <button class="btn-secundario" id="demo-copiar">Copiar mensaje</button>
+        <button class="btn-primario" id="demo-cerrar">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="datos/catalogo.js?v=1"></script>
+  <script src="js/config.js?v=1"></script>
+  <script src="js/app.js?v=1"></script>
+</body>
+</html>
