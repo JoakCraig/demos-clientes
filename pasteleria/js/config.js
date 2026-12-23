@@ -20,9 +20,10 @@ window.CATALOGO_CONFIG = {
   // Instagram: "@usuario", "usuario" o el enlace del perfil. FICTICIO. Vacío = no se muestra.
   INSTAGRAM: "",
 
-  // Opcional: planilla de Google Sheets publicada como CSV (ver README). Vacío = se usa datos/catalogo.js.
+  // Opcional: enlace de una planilla de Google Sheets compartida como "Cualquier persona con el enlace: Lector".
+  // Es pública: solo datos del catálogo, nunca de clientes ni pedidos. Vacío = se usa datos/catalogo.js.
   // Si la planilla no responde, la web sigue mostrando lo de datos/catalogo.js.
-  SHEET_CSV_URL: "",
+  SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/1cFgX0wncs984QKMRjJMJY-isC-m2zFF1EYlokXrlERc/edit?gid=0",
 
   // Opcional: registro de pedidos en una planilla (ver pedidos/LEEME.md). Vacío = solo WhatsApp.
   PEDIDOS_URL: "",

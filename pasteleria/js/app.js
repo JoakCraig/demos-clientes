@@ -129,7 +129,7 @@
     const m = url.match(/docs\.google\.com\/spreadsheets\/d\/([\w-]+)/);
     if (!m || m[1] === "e" || /output=csv|format=csv|tqx=out:csv/.test(url)) return url;
     const gid = (url.match(/[#&?]gid=(\d+)/) || [])[1];
-    return `https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv${gid ? `&gid=${gid}` : ""}`;
+    return `https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv&headers=1${gid ? `&gid=${gid}` : ""}`;
   }
 
   function filasAProductos(filas, categorias) {
