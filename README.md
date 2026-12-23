@@ -4,7 +4,7 @@ Webs de ejemplo para mostrar a clientes. Todos los negocios, precios y contactos
 
 | Demo | Enlace |
 |---|---|
-| Catálogo con pedidos por WhatsApp (pastelería) | https://joakcraig.github.io/demos-clientes/pasteleria/ |
+| Catálogo con pago online simulado y presupuestos por WhatsApp (pastelería) | https://joakcraig.github.io/demos-clientes/pasteleria/ |
 
 ## Agregar otra demo
 1. Crear una carpeta con su `index.html` (nombre en minúsculas, sin espacios).

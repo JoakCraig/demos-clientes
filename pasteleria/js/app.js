@@ -1,5 +1,5 @@
 /**
- * Catálogo web con carrito y pedido por WhatsApp.
+ * Catálogo web con carrito, pago online (simulado en la demo) y presupuestos por WhatsApp.
  * No necesita servidor: los datos vienen de datos/catalogo.js (window.CATALOGO).
  * Opcionalmente se pueden leer de una planilla de Google Sheets (SHEET_CSV_URL en js/config.js).
  */
@@ -159,6 +159,7 @@
           precioAnterior: aNumero(f.precio_anterior || f.precioanterior || f.antes),
           imagen: f.imagen || f.foto || "",
           icono: f.icono || "",
+          personalizado: siNo(f.personalizado, false),
           incluye: f.incluye || f.contenido || "",
         };
       });
@@ -192,6 +193,7 @@
           incluye: listaIncluye(p.incluye),
           disponible: p.disponible !== false,
           destacado: !!p.destacado,
+          personalizado: !!p.personalizado,
           precioAnterior: typeof p.precioAnterior === "number" ? p.precioAnterior : aNumero(p.precioAnterior),
         };
       })
@@ -294,7 +296,8 @@
     return grupos;
   }
 
-  const puedePedir = (o) => !!o && o.disponible && typeof o.precio === "number";
+  const puedePedir = (o) => !!o && o.disponible && !o.personalizado && typeof o.precio === "number";
+  const puedeConsultar = (o) => !!o && o.disponible && o.personalizado && (!!numeroWhatsApp() || !!CFG.MODO_DEMO);
   const etiquetaOpcion = (o) => [o.variante, o.presentacion].filter(Boolean).join(" · ");
   const valores = (g, campo) => [...new Set(g.opciones.map((o) => o[campo]).filter(Boolean))];
 
@@ -510,7 +513,7 @@
       .map((v) => {
         const o = buscarOpcion(g, campo, v);
         const activa = actual[campo] === v;
-        const hay = puedePedir(o);
+        const hay = puedePedir(o) || (o.disponible && o.personalizado);
         return `<button type="button" class="opcion ${activa ? "activa" : ""} ${hay ? "" : "sin-stock"}"
           role="radio" aria-checked="${activa}" data-grupo="${esc(g.key)}" data-opcion="${esc(o.id)}"
           ${hay ? "" : `title="Sin stock"`}>${esc(v)}${hay ? "" : `<span class="sr"> (sin stock)</span>`}</button>`;
@@ -568,7 +571,7 @@
             ${variosPrecios ? `<small class="precio-de">${esc(etiquetaOpcion(sel))}</small>` : ""}
             ${ahorro ? `<small class="kit-separado">Por separado <s>${precio(separado)}</s></small>` : ""}
             ${!ahorro && sel.precioAnterior ? `<small class="precio-antes">Antes <s>${precio(sel.precioAnterior)}</s></small>` : ""}
-            ${precio(sel.precio)}
+            ${sel.personalizado && typeof sel.precio !== "number" ? `<span class="a-medida">Presupuesto a medida</span>` : precio(sel.precio)}
             ${ahorro ? `<small class="kit-ahorro">Ahorrás ${precio(ahorro)}</small>` : ""}
           </span>
           ${
@@ -580,7 +583,9 @@
                      <button data-acc="mas" aria-label="Agregar uno de ${esc(nombreCompleto)}">+</button>
                    </div>`
                 : `<button class="btn-agregar" data-id="${esc(sel.id)}" data-acc="mas" aria-label="Agregar ${esc(nombreCompleto)}">Agregar</button>`
-              : ""
+              : puedeConsultar(sel)
+                ? `<button class="btn-agregar btn-presupuesto" data-presupuesto="${esc(sel.id)}" aria-label="Pedir presupuesto de ${esc(nombreCompleto)} por WhatsApp">Pedir por WhatsApp</button>`
+                : ""
           }
         </div>
       </li>`;
@@ -600,7 +605,7 @@
     const porId = new Map(state.data.productos.map((p) => [p.id, p]));
     return Object.entries(state.carrito)
       .map(([id, cant]) => ({ p: porId.get(id), cant }))
-      .filter((x) => x.p && x.cant > 0 && typeof x.p.precio === "number");
+      .filter((x) => x.p && !x.p.personalizado && x.cant > 0 && typeof x.p.precio === "number");
   }
 
   function calcularTotales() {
@@ -678,8 +683,12 @@
       <div class="fila total"><span>Total</span><span>${precio(t.total)}</span></div>`;
 
     const wa = numeroWhatsApp();
+    const btnPagar = $("#btn-pagar");
+    btnPagar.hidden = !pagoOnline();
+    btnPagar.disabled = !t.items.length;
+    btnPagar.textContent = t.items.length ? `Pagar ${precio(t.total)}` : "Pagar";
     const btn = $("#btn-whatsapp");
-    btn.hidden = !wa && !CFG.MODO_DEMO;
+    btn.hidden = pagoOnline() || (!wa && !CFG.MODO_DEMO);
     btn.disabled = !t.items.length;
     btn.onclick = () => enviarPedido(calcularTotales(), wa);
   }
@@ -709,6 +718,75 @@
     contar("pedido-whatsapp", `Pedido enviado (${t.unidades} productos, ${precio(t.total)})`);
     t.items.forEach(({ p }) => contar(`pedido/${slug(p.nombre)}`, `En pedido: ${p.nombre}`));
     window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+  }
+
+  /** Producto personalizado: no pasa por el carrito, se abre WhatsApp con las preguntas ya escritas. */
+  function pedirPresupuesto(id) {
+    const p = state.data.productos.find((x) => x.id === id);
+    if (!puedeConsultar(p)) return;
+    const n = state.data.negocio;
+    const msg = [
+      `¡Hola${n.duena ? " " + n.duena : ""}! Quiero un presupuesto para: ${p.nombre}${etiquetaOpcion(p) ? ` (${etiquetaOpcion(p)})` : ""}`,
+      "",
+      "Fecha: ",
+      "Cantidad de personas o unidades: ",
+      "Mi idea: ",
+    ].join("\n");
+    contar(`presupuesto/${slug(p.nombre)}`, `Presupuesto: ${p.nombre}`);
+    if (CFG.MODO_DEMO) return mostrarDemo(msg, "Así llegaría la consulta por WhatsApp");
+    window.open(`https://wa.me/${numeroWhatsApp()}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+  }
+
+  /* ---------- Pago online (simulado) ---------- */
+
+  // Sin un medio de pago real integrado, solo se ofrece en modo demo.
+  const pagoOnline = () => !!CFG.PAGO_ONLINE && !!CFG.MODO_DEMO;
+  let compra = null; // { t: totales, codigo, datos } del pago en curso
+
+  function pasoPago(paso) {
+    $$("[data-paso]").forEach((el) => (el.hidden = el.dataset.paso !== paso));
+    $("#pago").scrollTop = 0;
+    const foco = $(`[data-paso="${paso}"] [data-foco]`);
+    if (foco) foco.focus();
+  }
+
+  const fechaLarga = (iso) =>
+    new Date(iso + "T12:00:00").toLocaleDateString(CFG.LOCALE || "es-UY", { weekday: "long", day: "numeric", month: "long" });
+
+  function abrirPago() {
+    const t = calcularTotales();
+    if (!t.items.length) return;
+    compra = { t, codigo: codigoPedido() };
+    const dias = state.data.negocio.anticipacionDias ?? 0;
+    const d = new Date();
+    d.setDate(d.getDate() + dias);
+    $("#pago-fecha").min = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+    $("#pago-anticipacion").textContent = dias ? `Con ${dias} día${dias === 1 ? "" : "s"} de anticipación como mínimo.` : "";
+    $$("[data-pago-total]").forEach((el) => (el.textContent = precio(t.total)));
+    $("#pago-rechazado").hidden = true;
+    $("#pago").showModal();
+    pasoPago("datos");
+  }
+
+  function pagoAprobado() {
+    const { t, codigo, datos } = compra;
+    $("#pago-resumen").innerHTML = `
+      <li><span>Pedido</span><strong>N° ${esc(codigo)}</strong></li>
+      ${t.items.map(({ p, cant }) => `<li><span>${cant} x ${esc(p.nombre)}${etiquetaOpcion(p) ? ` (${esc(etiquetaOpcion(p))})` : ""}</span><span>${precio(p.precio * cant)}</span></li>`).join("")}
+      ${t.descuento ? `<li><span>Descuento</span><span>− ${precio(t.descuento)}</span></li>` : ""}
+      <li><span>Pagado</span><strong>${precio(t.total)}</strong></li>
+      <li><span>A nombre de</span><span class="libre">${esc(datos.nombre)}</span></li>
+      <li><span>Para el</span><span>${esc(fechaLarga(datos.fecha))}</span></li>
+      ${datos.nota ? `<li><span>Aclaraciones</span><span class="libre">${esc(datos.nota)}</span></li>` : ""}`;
+    vaciarCarrito();
+    pasoPago("listo");
+  }
+
+  function vaciarCarrito() {
+    state.carrito = {};
+    guardarCarrito();
+    renderCatalogo();
+    renderCarrito();
   }
 
   /** Código corto para identificar el pedido en WhatsApp y en la planilla (ej: "K7F3QX"). */
@@ -920,11 +998,28 @@
 
     $$("[data-abrir-carrito]").forEach((el) => el.addEventListener("click", () => abrirCarrito(true)));
     $$("[data-cerrar-carrito]").forEach((el) => el.addEventListener("click", () => abrirCarrito(false)));
-    $("#btn-vaciar").addEventListener("click", () => {
-      state.carrito = {};
-      guardarCarrito();
-      renderCatalogo();
-      renderCarrito();
+    $("#btn-vaciar").addEventListener("click", vaciarCarrito);
+
+    $("#catalogo").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-presupuesto]");
+      if (b) pedirPresupuesto(b.dataset.presupuesto);
+    });
+
+    $("#btn-pagar").addEventListener("click", abrirPago);
+    $$("[data-cerrar-pago]").forEach((el) => el.addEventListener("click", () => $("#pago").close()));
+    $("#pago-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      compra.datos = Object.fromEntries([...new FormData(e.target)].map(([k, v]) => [k, v.trim()]));
+      $("#pago-rechazado").hidden = true;
+      pasoPago("pagar");
+    });
+    $("#pago-volver").addEventListener("click", () => pasoPago("datos"));
+    $("#pago-aprobar").addEventListener("click", pagoAprobado);
+    $("#pago-rechazar").addEventListener("click", () => ($("#pago-rechazado").hidden = false));
+    $("#pago").addEventListener("close", () => {
+      if ($('[data-paso="listo"]').hidden) return;
+      $("#pago-form").reset();
+      abrirCarrito(false);
     });
 
     $("#demo-cerrar").addEventListener("click", cerrarDemo);
@@ -939,7 +1034,7 @@
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape") return;
+      if (e.key !== "Escape" || $("#pago").open) return; // el diálogo de pago se cierra solo
       cerrarDemo();
       abrirCarrito(false);
     });

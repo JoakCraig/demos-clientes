@@ -551,6 +551,39 @@ main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 80px; }
 .demo-mensaje { margin: 0 0 16px; padding: 14px; border-radius: 12px 12px 12px 2px; background: #dcf8c6; color: #1d2b1d; font-family: var(--sans); font-size: 0.88rem; white-space: pre-wrap; word-break: break-word; }
 .demo-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
+/* ---------- Pago y presupuestos ---------- */
+.a-medida { font-size: 1.05rem; line-height: 1.2; display: block; }
+.producto-pie:has(.btn-presupuesto) { flex-wrap: wrap; }
+.btn-presupuesto { flex: 1 0 auto; border-color: #128c46; color: #0d6b35; }
+.btn-presupuesto:hover { background: #128c46; }
+.pago { border: 0; color: var(--texto); }
+.pago::backdrop { background: rgba(40, 30, 25, 0.5); }
+.pago h2:focus { outline: none; }
+.pago label { display: block; margin-bottom: 12px; font-size: 0.88rem; font-weight: 600; }
+.pago input, .pago textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--blanco);
+  color: var(--texto);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.pago textarea { resize: vertical; }
+.pago input:focus-visible, .pago textarea:focus-visible { outline: 2px solid var(--principal); outline-offset: 1px; }
+.pago small { display: block; margin: -8px 0 12px; color: var(--texto-suave); }
+.pago-total { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 16px; padding: 14px 16px; border-radius: 12px; background: var(--fondo); }
+.pago-total strong { font-family: var(--serif); font-size: 1.5rem; color: var(--oscuro); }
+.pago-botones { display: grid; gap: 8px; }
+.pago-resumen { list-style: none; margin: 0 0 16px; padding: 0; font-size: 0.92rem; }
+.pago-resumen li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--borde); }
+.pago-resumen li > :last-child { text-align: right; }
+.pago-resumen .libre { overflow-wrap: anywhere; }
+
 /* ---------- Animaciones ---------- */
 @keyframes aparecer { from { opacity: 0; transform: translateY(14px); } }
 @keyframes salto { 30% { transform: scale(1.35); } 60% { transform: scale(0.9); } }

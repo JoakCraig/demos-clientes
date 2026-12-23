@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Dulce Miga · Pastelería casera (demo)</title>
-  <meta name="description" content="Catálogo con precios y pedidos por WhatsApp. Web de demostración con datos ficticios." />
+  <meta name="description" content="Catálogo con precios, pago online y presupuestos por WhatsApp. Web de demostración con datos ficticios." />
   <meta name="robots" content="noindex" />
   <meta name="theme-color" content="#fbf6f1" />
 
@@ -12,13 +12,13 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://joakcraig.github.io/demos-clientes/pasteleria/" />
   <meta property="og:title" content="Dulce Miga · Pastelería casera" />
-  <meta property="og:description" content="Mirá el catálogo con precios y hacé tu pedido por WhatsApp. 10% off llevando 3 o más productos." />
+  <meta property="og:description" content="Mirá el catálogo con precios y pagá online, o pedí tu presupuesto personalizado por WhatsApp. 10% off llevando 3 o más productos." />
 
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Nunito+Sans:wght@300;400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/estilos.css?v=1" />
+  <link rel="stylesheet" href="css/estilos.css?v=2" />
 </head>
 <body>
   <div class="cinta-demo" id="cinta-demo" hidden>Web de demostración · datos ficticios</div>
@@ -150,6 +150,7 @@
     <ul class="carrito-items" id="carrito-items"></ul>
     <div class="carrito-totales" id="carrito-totales"></div>
     <div class="carrito-acciones">
+      <button class="btn-primario" id="btn-pagar" hidden>Pagar</button>
       <button class="btn-primario" id="btn-whatsapp" hidden>Enviar pedido por WhatsApp</button>
       <button class="btn-secundario" data-cerrar-carrito>Seguir comprando</button>
       <button class="btn-texto" id="btn-vaciar">Vaciar carrito</button>
@@ -169,8 +170,42 @@
     </div>
   </div>
 
-  <script src="datos/catalogo.js?v=1"></script>
-  <script src="js/config.js?v=1"></script>
-  <script src="js/app.js?v=1"></script>
+  <!-- Pago online SIMULADO (ver PAGO_ONLINE en js/config.js). No se piden datos de tarjeta ni se envía nada. -->
+  <dialog class="demo-caja pago" id="pago" aria-label="Pagar el pedido">
+    <form id="pago-form" data-paso="datos">
+      <h2>Datos del pedido</h2>
+      <p class="demo-nota">Total a pagar: <strong data-pago-total></strong></p>
+      <label>Nombre <input name="nombre" required pattern=".*\S.*" maxlength="80" autocomplete="name" data-foco /></label>
+      <label>Celular <input name="celular" type="tel" required pattern="[0-9 +\-]{8,}" title="Al menos 8 números" maxlength="20" autocomplete="tel" /></label>
+      <label>¿Para qué día? <input name="fecha" id="pago-fecha" type="date" required aria-describedby="pago-anticipacion" /></label>
+      <small id="pago-anticipacion"></small>
+      <label>Aclaraciones (opcional) <textarea name="nota" rows="2" maxlength="300" placeholder="Ej.: mensaje para escribir en la torta"></textarea></label>
+      <div class="demo-acciones">
+        <button type="button" class="btn-secundario" data-cerrar-pago>Volver</button>
+        <button class="btn-primario">Continuar</button>
+      </div>
+    </form>
+    <div data-paso="pagar" hidden>
+      <h2>Pago de prueba</h2>
+      <p class="demo-nota">En la web real, acá se abre la página segura del medio de pago (por ejemplo, Mercado Pago). En esta demo no se cobra nada ni se piden datos de tarjeta.</p>
+      <p class="pago-total"><span>Total</span> <strong data-pago-total></strong></p>
+      <p class="aviso" id="pago-rechazado" role="alert" hidden>El pago fue rechazado. Tu carrito sigue guardado: podés probar de nuevo.</p>
+      <div class="pago-botones">
+        <button class="btn-primario" id="pago-aprobar" data-foco>Simular pago aprobado</button>
+        <button class="btn-secundario" id="pago-rechazar">Simular pago rechazado</button>
+        <button class="btn-texto" id="pago-volver">Volver a mis datos</button>
+      </div>
+    </div>
+    <div data-paso="listo" hidden>
+      <h2 tabindex="-1" data-foco>¡Listo, tu pedido quedó pago!</h2>
+      <p class="demo-nota">Pago simulado: no se cobró nada. En la web real, el negocio recibe el aviso con estos datos.</p>
+      <ul class="pago-resumen" id="pago-resumen"></ul>
+      <div class="pago-botones"><button class="btn-primario" data-cerrar-pago>Volver al catálogo</button></div>
+    </div>
+  </dialog>
+
+  <script src="datos/catalogo.js?v=2"></script>
+  <script src="js/config.js?v=2"></script>
+  <script src="js/app.js?v=2"></script>
 </body>
 </html>

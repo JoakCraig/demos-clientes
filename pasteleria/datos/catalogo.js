@@ -20,6 +20,7 @@
  *   imagen        opcional: nombre de archivo en img/productos/ o enlace https://
  *   icono         opcional: emoji que se muestra cuando no hay foto
  *   variantes     opcional: lista de { presentacion, variante, precio, disponible } → una tarjeta con botones
+ *   personalizado true = no va al carrito: se pide presupuesto por WhatsApp (el precio no hace falta)
  *   incluye       opcional: lista de productos → el producto es un KIT (combo)
  */
 window.CATALOGO = {
@@ -30,6 +31,7 @@ window.CATALOGO = {
     lema: "Recién horneado, como en casa",
     actualizado: "2026-12-22",               // AAAA-MM-DD. Vacío = no se muestra la fecha
     pie: "Pastelería casera · Por encargo",
+    anticipacionDias: 2,                     // días mínimos entre el pedido y la entrega
     legal: "Precios sujetos a modificación sin previo aviso. Pedidos con 48 h de anticipación.",
   },
 
@@ -71,6 +73,7 @@ window.CATALOGO = {
     { id: "galletitas", nombre: "Galletitas y Alfajores", descripcion: "Para regalar o para picar." },
     { id: "salado", nombre: "Salado", descripcion: "Panes y bocados para acompañar." },
     { id: "cajas", nombre: "Cajas de regalo", descripcion: "Combos armados, con precio especial." },
+    { id: "personalizados", nombre: "Personalizados", descripcion: "Contanos tu idea por WhatsApp y te pasamos un presupuesto a medida." },
   ],
 
   productos: [
@@ -204,6 +207,27 @@ window.CATALOGO = {
       icono: "🎂",
       etiqueta: "Favorito",
       incluye: ["Torta de chocolate Chica", "2 x Muffins Chips de chocolate"],
+    },
+    {
+      categoria: "personalizados",
+      nombre: "Torta temática",
+      descripcion: "Elegís el tema, los colores, el relleno y la cantidad de porciones.",
+      icono: "🎨",
+      personalizado: true,
+    },
+    {
+      categoria: "personalizados",
+      nombre: "Mesa dulce para eventos",
+      descripcion: "Cumpleaños, casamientos y bautismos. La armamos según tus invitados y tu presupuesto.",
+      icono: "🎉",
+      personalizado: true,
+    },
+    {
+      categoria: "personalizados",
+      nombre: "Regalos para empresas",
+      descripcion: "Cajas con el logo y los colores de tu empresa, en la cantidad que necesites.",
+      icono: "💼",
+      personalizado: true,
     },
   ],
 };
